@@ -40,6 +40,7 @@ android {
 
 dependencies {
 
+
     implementation(libs.androidx.core.ktx)
     implementation(libs.androidx.appcompat)
     implementation(libs.material)
@@ -51,4 +52,11 @@ dependencies {
     testImplementation(libs.junit)
     androidTestImplementation(libs.androidx.junit)
     androidTestImplementation(libs.androidx.espresso.core)
+    implementation(libs.retrofit.core)
+// 2. OkHttp Client
+    implementation(libs.okhttp.client)
+// 3. Convertisseur Gson (pour le JSON)
+    implementation(libs.retrofit.converter.gson)
+// 4. Intercepteur de log (pour le DÉBOGAGE uniquement)
+    debugImplementation(libs.okhttp.logging.interceptor)
 }

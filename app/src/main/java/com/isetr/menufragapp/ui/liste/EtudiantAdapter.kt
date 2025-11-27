@@ -25,7 +25,6 @@ class EtudiantAdapter(
     override fun onBindViewHolder(holder: EtudiantViewHolder, position: Int) {
         val etudiant = etudiants.get(position)
         holder.bind(etudiant)
-        // 🔑 NOUVELLE LOGIQUE DE CLIC
         holder.itemView.setOnClickListener {
             // Quand l'utilisateur clique, nous appelons la fonction (lambda)
             // qui nous a été passée par le Fragment, lui transmettant l'objet Etudiant.
@@ -46,7 +45,8 @@ class EtudiantAdapter(
 
         fun bind(etudiant: Etudiant) {
             // Remplissage des vues avec les données de l'étudiant
-            binding.textViewMail.text = " ${etudiant.email}"
+            binding.textViewNomPrenom.text = "${etudiant.nom} ${etudiant.prenom}"
+            binding.textViewMail.text = etudiant.email
             binding.textViewClasse.text = "Classe : ${etudiant.classe}"
         }
     }

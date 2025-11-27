@@ -4,7 +4,6 @@ import android.os.Bundle
 import android.view.LayoutInflater
 import android.view.View
 import android.view.ViewGroup
-import android.widget.TextView
 import android.widget.Toast
 import androidx.fragment.app.Fragment
 import androidx.fragment.app.activityViewModels
@@ -17,8 +16,7 @@ class AjoutEtudiantFragment : Fragment() {
     private var _binding: FragmentAjoutEtudiantBinding? = null
     // 🎯 Important : utilise activityViewModels() pour partager l'instance avec les autres fragments
     private val etudiantViewModel: EtudiantViewModel by activityViewModels()
-    // This property is only valid between onCreateView and
-    // onDestroyView.
+    // This property is only valid between onCreateView and onDestroyView.
     private val binding get() = _binding!!
 
     override fun onCreateView(
@@ -26,48 +24,94 @@ class AjoutEtudiantFragment : Fragment() {
         container: ViewGroup?,
         savedInstanceState: Bundle?
     ): View {
-       // val galleryViewModel =
-         //   ViewModelProvider(this).get(GalleryViewModel::class.java)
-
         _binding = FragmentAjoutEtudiantBinding.inflate(inflater, container, false)
         val root: View = binding.root
-
-        // Sans View Model
-        //val textView: TextView = binding.textGallery
-        //textView.text="Ajout Etudiant"
-        // Avec View Model
-        // galleryViewModel.text.observe(viewLifecycleOwner) {
-           // textView.text = it
-       // }
         return root
     }
 
     override fun onViewCreated(view: View, savedInstanceState: Bundle?) {
         super.onViewCreated(view, savedInstanceState)
+        
         binding.boutonAjouter.setOnClickListener {
             ajouterEtudiant()
+        }
+        
+        // Observer le résultat de l'ajout
+        observeAddResult()
+    }
+    
+
+    private fun observeAddResult() {
+        etudiantViewModel.addResult.observe(viewLifecycleOwner) { etudiant ->
+            if (etudiant != null) {
+                Toast.makeText(
+                    requireContext(),
+                    "Étudiant ajouté avec succès : ${etudiant.nom} ${etudiant.prenom}",
+                    Toast.LENGTH_SHORT
+                ).show()
+                clearForm()
+            }
+        }
+        
+        etudiantViewModel.errorMessage.observe(viewLifecycleOwner) { errorMsg ->
+            if (errorMsg != null && etudiantViewModel.addResult.value == null) {
+                Toast.makeText(requireContext(), errorMsg, Toast.LENGTH_LONG).show()
+            }
         }
     }
 
     private fun ajouterEtudiant() {
-        val id = binding.editTextId.text.toString()
-        val filiere = binding.editTextClasse.text.toString()
-        val email = binding.editTextMail.text.toString()
+        val cinText = binding.editTextCin.text.toString()
+        val nom = binding.editTextNom.text.toString()
+        val prenom = binding.editTextPrenom.text.toString()
+        val mail = binding.editTextMail.text.toString()
+        val password = binding.editTextPassword.text.toString()
+        val classe = binding.editTextClasse.text.toString()
 
-        if (id.isNotBlank() && filiere.isNotBlank()) {
-            val nouvelEtudiant = Etudiant(id, filiere, email)
-
-            // 1. Appelle la fonction du ViewModel pour modifier les données
-            etudiantViewModel.addEtudiant(nouvelEtudiant)
-            // (Optionnel : afficher un Toast de succès)
-            Toast.makeText(requireContext(), "Étudiant ajouté : $id", Toast.LENGTH_SHORT).show()
-            binding.editTextClasse.text?.clear()
-            binding.editTextMail.text?.clear()
-            binding.editTextId.text?.clear()
-            binding.inputLayoutId.error = null // Nettoyer l'erreur
-        } else {
-            Toast.makeText(requireContext(), "Veuillez remplir les champs obligatoires", Toast.LENGTH_SHORT).show()
+        if (cinText.isBlank() || nom.isBlank() || prenom.isBlank() ||
+            mail.isBlank() || password.isBlank() || classe.isBlank()) {
+            Toast.makeText(
+                requireContext(),
+                "Veuillez remplir tous les champs",
+                Toast.LENGTH_SHORT
+            ).show()
+            return
         }
+        
+        val cin = cinText.toIntOrNull()
+        if (cin == null) {
+            Toast.makeText(
+                requireContext(),
+                "Le CIN doit être un nombre valide",
+                Toast.LENGTH_SHORT
+            ).show()
+            binding.inputLayoutCin.error = "Nombre invalide"
+            return
+        }
+        
+        val nouvelEtudiant = Etudiant(
+            cin = cin,
+            nom = nom,
+            prenom = prenom,
+            email = mail,
+            password = password,
+            classe = classe
+        )
+
+        etudiantViewModel.addNewEtudiant(nouvelEtudiant)
+    }
+    
+    /**
+     * Nettoie tous les champs du formulaire
+     */
+    private fun clearForm() {
+        binding.editTextCin.text?.clear()
+        binding.editTextNom.text?.clear()
+        binding.editTextPrenom.text?.clear()
+        binding.editTextMail.text?.clear()
+        binding.editTextPassword.text?.clear()
+        binding.editTextClasse.text?.clear()
+        binding.inputLayoutCin.error = null
     }
 
     override fun onDestroyView() {

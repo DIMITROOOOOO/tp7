@@ -30,8 +30,7 @@ class ListeEtudiantsFragment : Fragment() {
 
         _binding = FragmentListeEtudiantsBinding.inflate(inflater, container, false)
         val root: View = binding.root
-        // val textView: TextView = binding.textListe
-        // textView.text = "Liste Etudiants Fragment"
+
         return root
     }
 
@@ -44,15 +43,38 @@ class ListeEtudiantsFragment : Fragment() {
 
     override fun onViewCreated(view: View, savedInstanceState: Bundle?) {
         super.onViewCreated(view, savedInstanceState)
-        // 🎯 L'appel de la méthode doit se faire ici !
         fillRecyclerView()
-        // 2. Observation de l'état de la liste dans le ViewModel
-        etudiantViewModel.etudiants.observe(viewLifecycleOwner) { nouvelleListe ->
-            // Met à jour la liste dans l'Adapter et notifie le RecyclerView
-            (binding.recyclerViewEtudiants.adapter as EtudiantAdapter).updateList(nouvelleListe)
-            // Note : Vous devrez implémenter une méthode `updateList` dans votre EtudAdapter.
+        observeLiveData()
+    }
+    
+
+    private fun observeLiveData() {
+        // Observation des données (RecyclerView)
+        etudiantViewModel.etudiants.observe(viewLifecycleOwner) { etudiants ->
+            etudiantAdapter.updateList(etudiants)
+            // Si on a des données, on affiche la liste et on masque le texte d'erreur
+            if (etudiants.isNotEmpty()) {
+                binding.recyclerViewEtudiants.visibility = View.VISIBLE
+                binding.textError.visibility = View.GONE
+            } else if (etudiantViewModel.errorMessage.value == null) {
+                // Si la liste est vide, afficher le message "Aucun étudiant trouvé"
+                binding.textError.text = "Aucun étudiant trouvé."
+                binding.textError.visibility = View.VISIBLE
+                binding.recyclerViewEtudiants.visibility = View.GONE
+            }
+        }
+        // Observation des messages d'erreur
+        etudiantViewModel.errorMessage.observe(viewLifecycleOwner) { errorMsg ->
+            if (errorMsg != null) {
+                binding.textError.text = errorMsg
+                binding.textError.visibility = View.VISIBLE
+                binding.recyclerViewEtudiants.visibility = View.GONE
+            } else { // Masquer le texte d'erreur si l'erreur a été effacée
+                binding.textError.visibility = View.GONE
+            }
         }
     }
+    
     private fun fillRecyclerView() {
       
         val recyclerView: RecyclerView = binding.recyclerViewEtudiants
@@ -61,13 +83,25 @@ class ListeEtudiantsFragment : Fragment() {
         etudiantAdapter = EtudiantAdapter(etudiants = mutableListOf(),
             onItemClicked = { etudiant ->
                 Toast.makeText(requireContext(),
-                    "etudiant selectionné ${etudiant.email}",
+                    "Étudiant sélectionné ${etudiant.email}",
                     Toast.LENGTH_SHORT).show()
-                // Ce bloc de code (lambda) est appelé quand un élément de la liste est cliqué
-                // 1. Mettre à jour le LiveData dans le ViewModel (Partage de la donnée)
+                // Mettre à jour le LiveData dans le ViewModel
                 etudiantViewModel.selectionnerEtudiant(etudiant)
-                // 2. Naviguer vers le Fragment (Détail)
-                // a compléter 
+                
+                // Navigation dynamique pour éviter les erreurs de compilation R.id
+                try {
+                    val navController = findNavController()
+                    // Essaie de trouver l'ID par son nom
+                    val resId = resources.getIdentifier("nav_detail_etudiant", "id", requireContext().packageName)
+                    if (resId != 0) {
+                        navController.navigate(resId)
+                    } else {
+                        // Fallback si l'ID n'est pas trouvé (ne devrait pas arriver si le XML est correct)
+                        Toast.makeText(requireContext(), "Erreur de navigation: ID non trouvé", Toast.LENGTH_SHORT).show()
+                    }
+                } catch (e: Exception) {
+                    Toast.makeText(requireContext(), "Erreur de navigation: ${e.message}", Toast.LENGTH_SHORT).show()
+                }
             }
 
         )

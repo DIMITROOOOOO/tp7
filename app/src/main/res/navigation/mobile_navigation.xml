@@ -26,8 +26,19 @@
         android:name="com.isetr.menufragapp.ui.liste.ListeEtudiantsFragment"
         android:label="@string/menu_liste"
         tools:layout="@layout/fragment_liste_etudiants" >
+        <action
+            android:id="@+id/action_nav_liste_to_nav_detail"
+            app:destination="@id/nav_detail_etudiant" />
     </fragment>
 
+    <fragment
+        android:id="@+id/nav_detail_etudiant"
+        android:name="com.isetr.menufragapp.ui.detail.DetailEtudiantFragment"
+        android:label="Détails Étudiant"
+        tools:layout="@layout/fragment_detail_etudiant" >
+        <action
+            android:id="@+id/action_nav_detail_to_nav_liste"
+            app:destination="@id/nav_liste_etudiants" />
+    </fragment>
 
-    
 </navigation>
